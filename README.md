@@ -12,6 +12,8 @@ app = with_setup_page(mcp_app, "/mcp", SetupPage("My server", examples=["What ca
 
 `mcp_app` is any ASGI app serving the MCP endpoint at `/mcp`, for example the one returned by the MCP Python SDK's `streamable_http_app()`.
 
+If your server asks users to sign in with OAuth, pass `oauth=True`: the steps then tell them to choose OAuth and sign in instead of choosing no authentication.
+
 ## How it tells a browser from an MCP client
 
 The Streamable HTTP spec requires MCP clients to list `text/event-stream` in the `Accept` header of their GET requests. A GET to the MCP path without it gets the page; everything else goes to your app.
