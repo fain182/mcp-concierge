@@ -14,6 +14,7 @@ The reason it exists: a non-technical person given an MCP server URL tends to op
 
 - `make install-dev` — `uv sync` (dev group: pytest)
 - `make test` — full suite
+- `make run` — example MCP server with the page at http://127.0.0.1:8765/mcp
 
 ## Design decisions (and why)
 
