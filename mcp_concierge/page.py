@@ -6,11 +6,20 @@ from string import Template
 
 _RESOURCES = files("mcp_concierge")
 _TEXTS = tomllib.loads(_RESOURCES.joinpath("texts.toml").read_text())
+
+
+def _load_client(toml) -> dict:
+    client = tomllib.loads(toml.read_text())
+    logo = _RESOURCES.joinpath("clients", toml.name.removesuffix(".toml") + ".svg")
+    client["logo"] = logo.read_text().strip() if logo.is_file() else ""
+    return client
+
+
 _CLIENTS = tuple(
-    tomllib.loads(f.read_text())
+    _load_client(f)
     for f in sorted(_RESOURCES.joinpath("clients").iterdir(), key=lambda f: f.name)
     if f.name.endswith(".toml")
-) + (_TEXTS["other"],)
+) + ({**_TEXTS["other"], "logo": ""},)
 
 _TEMPLATE = Template("""<!doctype html>
 <html lang="en">
@@ -37,7 +46,8 @@ _TEMPLATE = Template("""<!doctype html>
   .url { display: flex; gap: .5rem; margin: .5rem 0; }
   .url input { flex: 1; min-width: 0; font: 14px ui-monospace, monospace; padding: .5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-soft); }
   .choice { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .choice button { background: var(--bg-soft); color: var(--text); border: 1px solid var(--border); }
+  .choice button { display: inline-flex; align-items: center; gap: .45rem; background: var(--bg-soft); color: var(--text); border: 1px solid var(--border); }
+  .choice svg { width: 1.1em; height: 1.1em; fill: currentColor; }
   .choice button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
   .note { color: var(--muted); font-size: .9rem; }
   .examples { padding-left: 1.3rem; margin: 0; }
@@ -114,7 +124,7 @@ class SetupPage:
             copied=_TEXTS["copied"],
             choose=_TEXTS["choose"],
             buttons="\n".join(
-                f'    <button type="button" data-client="client-{i}" aria-pressed="false">{c["name"]}</button>'
+                f'    <button type="button" data-client="client-{i}" aria-pressed="false">{c["logo"]}{c["name"]}</button>'
                 for i, c in enumerate(_CLIENTS)
             ),
             sections="\n".join(self._section(i, c) for i, c in enumerate(_CLIENTS)),
