@@ -25,8 +25,12 @@ _TEMPLATE = Template("""<!doctype html>
   main { max-width: 38rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
   h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
   p.intro { color: var(--muted); margin-top: 0; }
-  ol { padding-left: 1.3rem; }
-  li { margin: 1.1rem 0; }
+  .card { border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; margin-top: 1rem; }
+  .card > :first-child, .card section > :first-child { margin-top: 0; }
+  .card > :last-child { margin-bottom: 0; }
+  .card-title { font-weight: 600; margin: 0 0 .75rem; }
+  ol { padding-left: 1.3rem; margin: 0; }
+  li { margin: 0 0 .9rem; }
   a { color: var(--accent); }
   a.install { display: inline-block; padding: .3rem .9rem; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
   button { font: inherit; padding: .5rem 1rem; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
@@ -36,9 +40,9 @@ _TEMPLATE = Template("""<!doctype html>
   .choice button { background: var(--bg-soft); color: var(--text); border: 1px solid var(--border); }
   .choice button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
   .note { color: var(--muted); font-size: .9rem; }
-  .examples { background: var(--bg-soft); border-radius: 8px; padding: .5rem 1.2rem; }
-  .examples li { margin: .5rem 0; }
-  #done { margin-top: .5rem; }
+  .examples { padding-left: 1.3rem; margin: 0; }
+  .examples li { margin: .4rem 0; }
+  #try { background: var(--bg-soft); border-color: var(--bg-soft); }
 </style>
 </head>
 <body>
@@ -46,15 +50,19 @@ _TEMPLATE = Template("""<!doctype html>
   <h1>$title</h1>
   <p class="intro">$intro</p>
 
-  <p>$choose</p>
-  <div class="choice" role="group">
+  <div class="card">
+    <p class="card-title">$choose</p>
+    <div class="choice" role="group">
 $buttons
+    </div>
   </div>
+  <div class="card" id="steps" hidden>
 $sections
-  <button id="done" type="button" hidden>$done</button>
-  <section id="try" hidden>
+    <button id="done" type="button">$done</button>
+  </div>
+  <div class="card" id="try" hidden>
 $try_it
-  </section>
+  </div>
 </main>
 <script>
   const url = location.href.split("#")[0];
@@ -72,13 +80,14 @@ $try_it
     a.href = a.dataset.template.replace("{name}", encodeURIComponent(name)).replace("{url}", encodeURIComponent(url));
   });
   const done = document.getElementById("done");
+  const steps = document.getElementById("steps");
   const buttons = document.querySelectorAll(".choice button");
   buttons.forEach((b) => b.addEventListener("click", () => {
     buttons.forEach((other) => {
       other.setAttribute("aria-pressed", other === b);
       document.getElementById(other.dataset.client).hidden = other !== b;
     });
-    done.hidden = !document.getElementById("try").hidden;
+    steps.hidden = false;
   }));
   done.addEventListener("click", () => {
     done.hidden = true;
@@ -136,9 +145,9 @@ class SetupPage:
 
     def _try_it(self) -> str:
         if not self._examples:
-            return f"    <p>{_TEXTS['try_it'].format(name=self._name)}</p>"
+            return f"    <p class=\"card-title\">{_TEXTS['try_it'].format(name=self._name)}</p>"
         items = "\n".join(f"      <li>{e}</li>" for e in self._examples)
-        return f"""    <p>{_TEXTS["try_examples"]}</p>
+        return f"""    <p class="card-title">{_TEXTS["try_examples"]}</p>
     <ul class="examples">
 {items}
     </ul>"""

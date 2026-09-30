@@ -28,7 +28,11 @@ def test_no_client_starts_selected():
 
 
 def test_how_to_try_it_starts_hidden():
-    assert '<section id="try" hidden>' in SetupPage("Weather").html().decode()
+    assert '<div class="card" id="try" hidden>' in SetupPage("Weather").html().decode()
+
+
+def test_steps_start_hidden():
+    assert '<div class="card" id="steps" hidden>' in SetupPage("Weather").html().decode()
 
 
 def test_escapes_the_server_name():
