@@ -7,7 +7,11 @@ requires-python = ">=3.11"
 dependencies = []
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "mcp>=2.2.0",
+    "pytest",
+    "uvicorn>=0.54.0",
+]
 
 [build-system]
 requires = ["hatchling"]
