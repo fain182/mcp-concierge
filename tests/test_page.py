@@ -61,7 +61,13 @@ def test_without_examples_suggests_asking_anything():
 
 def test_clients_that_need_the_address_get_a_copy_box():
     html = SetupPage("Weather").html().decode()
-    assert html.count('class="url"') == sum(any("{copy}" in s for s in c["steps"]) for _, c in CLIENTS)
+    clients_with_copy = sum(any("{copy}" in s for s in c["steps"]) for _, c in CLIENTS)
+    assert html.count('class="url"') == clients_with_copy + 1  # Other
+
+
+def test_other_is_the_last_choice():
+    html = SetupPage("Weather").html().decode()
+    assert f'data-client="client-{len(CLIENTS)}" aria-pressed="false">Other</button>' in html
 
 
 def test_is_not_indexed():

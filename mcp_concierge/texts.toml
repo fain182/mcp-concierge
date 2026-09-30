@@ -7,3 +7,10 @@ done = "Done"
 try_it = "Now open a new chat and ask something {name} can help with."
 try_examples = "Now try it in a new chat. For example:"
 verified = "Instructions checked on {date}."
+
+[other]
+name = "Other"
+steps = [
+  "Open your assistant's settings and look for <b>Connectors</b>, <b>Apps</b> or <b>Integrations</b>.",
+  'Add a custom one, name it <b>{name}</b> and paste this address:{copy}',
+]

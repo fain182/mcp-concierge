@@ -10,7 +10,7 @@ _CLIENTS = tuple(
     tomllib.loads(f.read_text())
     for f in sorted(_RESOURCES.joinpath("clients").iterdir(), key=lambda f: f.name)
     if f.name.endswith(".toml")
-)
+) + (_TEXTS["other"],)
 
 _TEMPLATE = Template("""<!doctype html>
 <html lang="en">
@@ -123,12 +123,15 @@ class SetupPage:
         steps = "\n".join(
             f"      <li>{p.format(name=self._name, install=install, copy=copy)}</li>" for p in client["steps"]
         )
-        checked = _TEXTS["verified"].format(date=client["verified"].isoformat())
+        note = (
+            f'\n    <p class="note">{client["note"]} {_TEXTS["verified"].format(date=client["verified"].isoformat())}</p>'
+            if "verified" in client
+            else ""
+        )
         return f"""  <section id="client-{i}" hidden>
     <ol>
 {steps}
-    </ol>
-    <p class="note">{client["note"]} {checked}</p>
+    </ol>{note}
   </section>"""
 
     def _try_it(self) -> str:
