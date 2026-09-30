@@ -1,5 +1,6 @@
 import datetime
 import tomllib
+from html import escape
 from importlib.resources import files
 
 import pytest
@@ -19,10 +20,15 @@ def test_shows_every_client():
         assert f">{client['name']}</button>" in html
 
 
-def test_only_the_first_client_starts_visible():
+def test_no_client_starts_selected():
     html = SetupPage("Weather").html().decode()
-    assert html.count("<section") == len(CLIENTS)
-    assert html.count("<section") - html.count(" hidden>") == 1
+    assert '" aria-pressed="true">' not in html
+    for i in range(len(CLIENTS)):
+        assert f'<section id="client-{i}" hidden>' in html
+
+
+def test_how_to_try_it_starts_hidden():
+    assert '<section id="try" hidden>' in SetupPage("Weather").html().decode()
 
 
 def test_escapes_the_server_name():
@@ -31,13 +37,31 @@ def test_escapes_the_server_name():
     assert "&lt;script&gt;x&lt;/script&gt;" in html
 
 
+def test_escapes_the_server_name_for_the_install_link():
+    assert 'data-name="a&quot;b"' in SetupPage('a"b').html().decode()
+
+
+def test_clients_with_an_install_url_get_an_install_button():
+    html = SetupPage("Weather").html().decode()
+    for _, client in CLIENTS:
+        if "install_url" in client:
+            assert f'class="install" data-template="{escape(client["install_url"])}"' in html
+
+
 def test_shows_the_examples_escaped():
     html = SetupPage("Weather", examples=["Rain < 5mm?"]).html().decode()
     assert "<li>Rain &lt; 5mm?</li>" in html
 
 
-def test_without_examples_there_is_no_examples_block():
-    assert 'class="examples"' not in SetupPage("Weather").html().decode()
+def test_without_examples_suggests_asking_anything():
+    html = SetupPage("Weather").html().decode()
+    assert 'class="examples"' not in html
+    assert "ask something Weather can help with" in html
+
+
+def test_clients_that_need_the_address_get_a_copy_box():
+    html = SetupPage("Weather").html().decode()
+    assert html.count('class="url"') == sum(any("{copy}" in s for s in c["steps"]) for _, c in CLIENTS)
 
 
 def test_is_not_indexed():
@@ -49,6 +73,11 @@ class TestClientData:
     def test_has_steps_and_a_note(self, file, client):
         assert client["steps"], f"{file}: no steps"
         assert client["note"], f"{file}: no note"
+
+    def test_an_install_url_has_a_label_and_a_step_that_shows_it(self, file, client):
+        if "install_url" in client:
+            assert client["install_label"], f"{file}: no install_label"
+            assert any("{install}" in s for s in client["steps"]), f"{file}: no step with {{install}}"
 
     def test_has_a_verification_date(self, file, client):
         assert isinstance(client["verified"], datetime.date)

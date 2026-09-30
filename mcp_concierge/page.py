@@ -28,8 +28,9 @@ _TEMPLATE = Template("""<!doctype html>
   ol { padding-left: 1.3rem; }
   li { margin: 1.1rem 0; }
   a { color: var(--accent); }
+  a.install { display: inline-block; padding: .3rem .9rem; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
   button { font: inherit; padding: .5rem 1rem; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
-  .url { display: flex; gap: .5rem; }
+  .url { display: flex; gap: .5rem; margin: .5rem 0; }
   .url input { flex: 1; min-width: 0; font: 14px ui-monospace, monospace; padding: .5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-soft); }
   .choice { display: flex; flex-wrap: wrap; gap: .5rem; }
   .choice button { background: var(--bg-soft); color: var(--text); border: 1px solid var(--border); }
@@ -37,41 +38,52 @@ _TEMPLATE = Template("""<!doctype html>
   .note { color: var(--muted); font-size: .9rem; }
   .examples { background: var(--bg-soft); border-radius: 8px; padding: .5rem 1.2rem; }
   .examples li { margin: .5rem 0; }
+  #done { margin-top: .5rem; }
 </style>
 </head>
 <body>
-<main>
+<main data-name="$name">
   <h1>$title</h1>
   <p class="intro">$intro</p>
-
-  <p>$copy_label</p>
-  <div class="url">
-    <input id="url" readonly>
-    <button id="copy" type="button">$copy</button>
-  </div>
 
   <p>$choose</p>
   <div class="choice" role="group">
 $buttons
   </div>
 $sections
-$examples
+  <button id="done" type="button" hidden>$done</button>
+  <section id="try" hidden>
+$try_it
+  </section>
 </main>
 <script>
-  const field = document.getElementById("url");
-  field.value = location.href.split("#")[0];
-  document.getElementById("copy").addEventListener("click", async (e) => {
-    field.select();
-    try { await navigator.clipboard.writeText(field.value); } catch { document.execCommand("copy"); }
-    e.target.textContent = "$copied";
+  const url = location.href.split("#")[0];
+  document.querySelectorAll(".url").forEach((box) => {
+    const field = box.querySelector("input");
+    field.value = url;
+    box.querySelector("button").addEventListener("click", async (e) => {
+      field.select();
+      try { await navigator.clipboard.writeText(url); } catch { document.execCommand("copy"); }
+      e.target.textContent = "$copied";
+    });
   });
+  const name = document.querySelector("main").dataset.name;
+  document.querySelectorAll("a.install").forEach((a) => {
+    a.href = a.dataset.template.replace("{name}", encodeURIComponent(name)).replace("{url}", encodeURIComponent(url));
+  });
+  const done = document.getElementById("done");
   const buttons = document.querySelectorAll(".choice button");
   buttons.forEach((b) => b.addEventListener("click", () => {
     buttons.forEach((other) => {
       other.setAttribute("aria-pressed", other === b);
       document.getElementById(other.dataset.client).hidden = other !== b;
     });
+    done.hidden = !document.getElementById("try").hidden;
   }));
+  done.addEventListener("click", () => {
+    done.hidden = true;
+    document.getElementById("try").hidden = false;
+  });
 </script>
 </body>
 </html>
@@ -87,35 +99,43 @@ class SetupPage:
 
     def html(self) -> bytes:
         return _TEMPLATE.substitute(
+            name=self._name,
             title=_TEXTS["title"].format(name=self._name),
             intro=_TEXTS["intro"],
-            copy_label=_TEXTS["copy_label"],
-            copy=_TEXTS["copy"],
             copied=_TEXTS["copied"],
             choose=_TEXTS["choose"],
             buttons="\n".join(
-                f'    <button type="button" data-client="client-{i}" aria-pressed="{str(i == 0).lower()}">{c["name"]}</button>'
+                f'    <button type="button" data-client="client-{i}" aria-pressed="false">{c["name"]}</button>'
                 for i, c in enumerate(_CLIENTS)
             ),
             sections="\n".join(self._section(i, c) for i, c in enumerate(_CLIENTS)),
-            examples=self._examples_block(),
+            done=_TEXTS["done"],
+            try_it=self._try_it(),
         ).encode()
 
     def _section(self, i: int, client: dict) -> str:
-        steps = "\n".join(f"      <li>{p.format(name=self._name)}</li>" for p in client["steps"])
+        install = (
+            f'<a class="install" data-template="{escape(client["install_url"])}" target="_blank" rel="noopener">{client["install_label"]}</a>'
+            if "install_url" in client
+            else ""
+        )
+        copy = f'<span class="url"><input readonly><button type="button">{_TEXTS["copy"]}</button></span>'
+        steps = "\n".join(
+            f"      <li>{p.format(name=self._name, install=install, copy=copy)}</li>" for p in client["steps"]
+        )
         checked = _TEXTS["verified"].format(date=client["verified"].isoformat())
-        return f"""  <section id="client-{i}"{"" if i == 0 else " hidden"}>
+        return f"""  <section id="client-{i}" hidden>
     <ol>
 {steps}
     </ol>
     <p class="note">{client["note"]} {checked}</p>
   </section>"""
 
-    def _examples_block(self) -> str:
+    def _try_it(self) -> str:
         if not self._examples:
-            return ""
-        items = "\n".join(f"    <li>{e}</li>" for e in self._examples)
-        return f"""  <p>{_TEXTS["examples"]}</p>
-  <ul class="examples">
+            return f"    <p>{_TEXTS['try_it'].format(name=self._name)}</p>"
+        items = "\n".join(f"      <li>{e}</li>" for e in self._examples)
+        return f"""    <p>{_TEXTS["try_examples"]}</p>
+    <ul class="examples">
 {items}
-  </ul>"""
+    </ul>"""

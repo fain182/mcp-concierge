@@ -1,11 +1,11 @@
 name = "Claude"
 verified = 2026-09-30
+install_url = "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName={name}&connectorUrl={url}"
+install_label = "Add to Claude"
 
 steps = [
-  'Open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Claude’s connectors</a> (sign in if asked).',
-  'Click <b>Add custom connector</b>.',
-  'Name it <b>{name}</b>, paste the address and click <b>Add</b>. No password is needed.',
-  'Open a new chat and ask a question.',
+  'Click {install} and sign in if asked.',
+  'Claude shows <b>{name}</b> and this address, with a warning that they come from a link: that’s expected. Click <b>Continue</b>.',
 ]
 
 note = "Works on Claude's free plan too, which allows one custom connector."
