@@ -5,8 +5,12 @@ steps = [
   'Open <a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a>, go to <b>Settings</b> and turn on <b>Developer mode</b>.',
   'Among apps and connectors, create a new connector with <b>+</b> or <b>Create</b>.',
   'Name it <b>{name}</b> and paste this address:{copy}',
-  'Choose <b>No authentication</b>, confirm you trust the connector and create it.',
+  '{auth}',
   'In a new chat, turn on {name} from the <b>+</b> next to the message box.',
 ]
 
 note = "Custom connectors aren't available on every ChatGPT plan and the menu names change often: if you can't find developer mode, your plan probably doesn't include it."
+
+[auth]
+none = "Choose <b>No authentication</b>, confirm you trust the connector and create it."
+oauth = "Choose <b>OAuth</b>, confirm you trust the connector and create it, then sign in to <b>{name}</b>."

@@ -52,6 +52,18 @@ def test_clients_with_an_install_url_get_an_install_button():
             assert f'class="install" data-template="{escape(client["install_url"])}"' in html
 
 
+def test_without_oauth_says_no_authentication():
+    html = SetupPage("Weather").html().decode()
+    assert "No authentication" in html
+    assert "sign in to <b>Weather</b>" not in html
+
+
+def test_with_oauth_asks_to_sign_in_to_the_server():
+    html = SetupPage("Weather", oauth=True).html().decode()
+    assert "No authentication" not in html
+    assert "sign in to <b>Weather</b>" in html
+
+
 def test_shows_the_examples_escaped():
     html = SetupPage("Weather", examples=["Rain < 5mm?"]).html().decode()
     assert "<li>Rain &lt; 5mm?</li>" in html
@@ -88,6 +100,10 @@ class TestClientData:
         if "install_url" in client:
             assert client["install_label"], f"{file}: no install_label"
             assert any("{install}" in s for s in client["steps"]), f"{file}: no step with {{install}}"
+
+    def test_says_what_to_do_with_and_without_oauth(self, file, client):
+        assert set(client["auth"]) == {"none", "oauth"}, f"{file}: [auth] needs none and oauth"
+        assert any("{auth}" in s for s in client["steps"]), f"{file}: no step with {{auth}}"
 
     def test_has_a_verification_date(self, file, client):
         assert isinstance(client["verified"], datetime.date)

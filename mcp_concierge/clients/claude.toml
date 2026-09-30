@@ -5,7 +5,11 @@ install_label = "Add to Claude"
 
 steps = [
   'Click {install} and sign in if asked.',
-  'Claude shows <b>{name}</b> and this address, with a warning that they come from a link: that’s expected. Click <b>Continue</b>.',
+  'Claude shows <b>{name}</b> and this address, with a warning that they come from a link: that’s expected. Click <b>Continue</b>.{auth}',
 ]
 
 note = "Works on Claude's free plan too, which allows one custom connector."
+
+[auth]
+none = ""
+oauth = " Then sign in to <b>{name}</b>."

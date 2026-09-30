@@ -12,5 +12,9 @@ verified = "Instructions checked on {date}."
 name = "Other"
 steps = [
   "Open your assistant's settings and look for <b>Connectors</b>, <b>Apps</b> or <b>Integrations</b>.",
-  'Add a custom one, name it <b>{name}</b> and paste this address:{copy}',
+  'Add a custom one, name it <b>{name}</b> and paste this address:{copy}{auth}',
 ]
+
+[other.auth]
+none = ""
+oauth = "If asked, sign in to <b>{name}</b>."

@@ -112,9 +112,10 @@ $try_it
 class SetupPage:
     """The page a person sees when they open an MCP server's URL in a browser."""
 
-    def __init__(self, server_name: str, examples: Sequence[str] = ()) -> None:
+    def __init__(self, server_name: str, examples: Sequence[str] = (), *, oauth: bool = False) -> None:
         self._name = escape(server_name)
         self._examples = tuple(escape(e) for e in examples)
+        self._oauth = oauth
 
     def html(self) -> bytes:
         return _TEMPLATE.substitute(
@@ -139,8 +140,9 @@ class SetupPage:
             else ""
         )
         copy = f'<span class="url"><input readonly><button type="button">{_TEXTS["copy"]}</button></span>'
+        auth = client["auth"]["oauth" if self._oauth else "none"].format(name=self._name)
         steps = "\n".join(
-            f"      <li>{p.format(name=self._name, install=install, copy=copy)}</li>" for p in client["steps"]
+            f"      <li>{p.format(name=self._name, install=install, copy=copy, auth=auth)}</li>" for p in client["steps"]
         )
         note = (
             f'\n    <p class="note">{client["note"]} {_TEXTS["verified"].format(date=client["verified"].isoformat())}</p>'
