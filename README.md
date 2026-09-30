@@ -2,12 +2,12 @@
 
 Turns your MCP server URL into a setup page.
 
-When someone opens a remote MCP server's URL in a browser, they usually get a blank page that never finishes loading. With mcp-concierge they get step-by-step instructions to add the server to their assistant (Claude, ChatGPT, …), in their language, with a button to copy the URL. MCP clients keep reaching the endpoint as before.
+When someone opens a remote MCP server's URL in a browser, they usually get a blank page that never finishes loading. With mcp-concierge they get step-by-step instructions to add the server to their assistant (Claude, ChatGPT, …), with a button to copy the URL. MCP clients keep reaching the endpoint as before.
 
 ```python
 from mcp_concierge import SetupPage, with_setup_page
 
-app = with_setup_page(mcp_app, "/mcp", SetupPage("My server", language="en", examples=["What can you do?"]))
+app = with_setup_page(mcp_app, "/mcp", SetupPage("My server", examples=["What can you do?"]))
 ```
 
 `mcp_app` is any ASGI app serving the MCP endpoint at `/mcp`, for example the one returned by the MCP Python SDK's `streamable_http_app()`.

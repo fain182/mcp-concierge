@@ -4,7 +4,7 @@ from importlib.resources import files
 
 import pytest
 
-from mcp_concierge import LANGUAGES, SetupPage
+from mcp_concierge import SetupPage
 
 CLIENTS = [
     (f.name, tomllib.loads(f.read_text()))
@@ -31,16 +31,6 @@ def test_escapes_the_server_name():
     assert "&lt;script&gt;x&lt;/script&gt;" in html
 
 
-def test_writes_in_the_chosen_language():
-    assert "Copia questo indirizzo" in SetupPage("Weather", "it").html().decode()
-    assert "Copy this address" in SetupPage("Weather", "en").html().decode()
-
-
-def test_rejects_an_unknown_language():
-    with pytest.raises(ValueError):
-        SetupPage("Weather", "xx")
-
-
 def test_shows_the_examples_escaped():
     html = SetupPage("Weather", examples=["Rain < 5mm?"]).html().decode()
     assert "<li>Rain &lt; 5mm?</li>" in html
@@ -56,13 +46,9 @@ def test_is_not_indexed():
 
 @pytest.mark.parametrize(("file", "client"), CLIENTS, ids=[f for f, _ in CLIENTS])
 class TestClientData:
-    def test_has_steps_and_note_in_every_language(self, file, client):
-        for language in LANGUAGES:
-            assert client["steps"][language], f"{file}: no steps in {language}"
-            assert client["note"][language], f"{file}: no note in {language}"
-
-    def test_has_the_same_number_of_steps_in_every_language(self, file, client):
-        assert len({len(client["steps"][language]) for language in LANGUAGES}) == 1
+    def test_has_steps_and_a_note(self, file, client):
+        assert client["steps"], f"{file}: no steps"
+        assert client["note"], f"{file}: no note"
 
     def test_has_a_verification_date(self, file, client):
         assert isinstance(client["verified"], datetime.date)

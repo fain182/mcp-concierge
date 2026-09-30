@@ -11,10 +11,9 @@ _CLIENTS = tuple(
     for f in sorted(_RESOURCES.joinpath("clients").iterdir(), key=lambda f: f.name)
     if f.name.endswith(".toml")
 )
-LANGUAGES = tuple(_TEXTS)
 
 _TEMPLATE = Template("""<!doctype html>
-<html lang="$language">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -82,46 +81,41 @@ $examples
 class SetupPage:
     """The page a person sees when they open an MCP server's URL in a browser."""
 
-    def __init__(self, server_name: str, language: str = "en", examples: Sequence[str] = ()) -> None:
-        if language not in LANGUAGES:
-            raise ValueError(f"language {language!r} not supported, choose one of {LANGUAGES}")
+    def __init__(self, server_name: str, examples: Sequence[str] = ()) -> None:
         self._name = escape(server_name)
-        self._language = language
         self._examples = tuple(escape(e) for e in examples)
 
     def html(self) -> bytes:
-        texts = _TEXTS[self._language]
         return _TEMPLATE.substitute(
-            language=self._language,
-            title=texts["title"].format(name=self._name),
-            intro=texts["intro"],
-            copy_label=texts["copy_label"],
-            copy=texts["copy"],
-            copied=texts["copied"],
-            choose=texts["choose"],
+            title=_TEXTS["title"].format(name=self._name),
+            intro=_TEXTS["intro"],
+            copy_label=_TEXTS["copy_label"],
+            copy=_TEXTS["copy"],
+            copied=_TEXTS["copied"],
+            choose=_TEXTS["choose"],
             buttons="\n".join(
                 f'    <button type="button" data-client="client-{i}" aria-pressed="{str(i == 0).lower()}">{c["name"]}</button>'
                 for i, c in enumerate(_CLIENTS)
             ),
-            sections="\n".join(self._section(i, c, texts) for i, c in enumerate(_CLIENTS)),
-            examples=self._examples_block(texts),
+            sections="\n".join(self._section(i, c) for i, c in enumerate(_CLIENTS)),
+            examples=self._examples_block(),
         ).encode()
 
-    def _section(self, i: int, client: dict, texts: dict) -> str:
-        steps = "\n".join(f"      <li>{p.format(name=self._name)}</li>" for p in client["steps"][self._language])
-        checked = texts["verified"].format(date=client["verified"].isoformat())
+    def _section(self, i: int, client: dict) -> str:
+        steps = "\n".join(f"      <li>{p.format(name=self._name)}</li>" for p in client["steps"])
+        checked = _TEXTS["verified"].format(date=client["verified"].isoformat())
         return f"""  <section id="client-{i}"{"" if i == 0 else " hidden"}>
     <ol>
 {steps}
     </ol>
-    <p class="note">{client["note"][self._language]} {checked}</p>
+    <p class="note">{client["note"]} {checked}</p>
   </section>"""
 
-    def _examples_block(self, texts: dict) -> str:
+    def _examples_block(self) -> str:
         if not self._examples:
             return ""
         items = "\n".join(f"    <li>{e}</li>" for e in self._examples)
-        return f"""  <p>{texts["examples"]}</p>
+        return f"""  <p>{_TEXTS["examples"]}</p>
   <ul class="examples">
 {items}
   </ul>"""

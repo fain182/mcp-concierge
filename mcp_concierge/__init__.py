@@ -1,4 +1,4 @@
 from .asgi import with_setup_page
-from .page import LANGUAGES, SetupPage
+from .page import SetupPage
 
-__all__ = ["LANGUAGES", "SetupPage", "with_setup_page"]
+__all__ = ["SetupPage", "with_setup_page"]
