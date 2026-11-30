@@ -5,7 +5,7 @@ install_label = "Add to Claude"
 
 steps = [
   'Click {install} and sign in if asked.',
-  'Claude shows <b>{name}</b> and this address, with a warning that they come from a link: that’s expected. Click <b>Continue</b>.{screenshot:dialog.webp}',
+  'Claude shows <b>{name}</b> and the address of this page, with a warning that they come from a link: that’s expected. Click <b>Continue</b>.{screenshot:dialog.webp}',
   'Under <b>Authentication</b>, keep the option marked <b>Detected</b> and click <b>Add</b>.{screenshot:auth.webp}',
   'Click <b>Connect</b>.{auth}{screenshot:connect.webp}',
   'In a new chat, ask something that needs {name}: it’s already turned on.',
