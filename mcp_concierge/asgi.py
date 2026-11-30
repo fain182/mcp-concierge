@@ -14,7 +14,7 @@ def with_setup_page(app, path: str, page: SetupPage):
         # An MCP client always lists text/event-stream in the Accept of its GETs (Streamable HTTP
         # spec): without it, it's a person in a browser, who would otherwise hang on the SSE stream.
         if scope["type"] == "http" and scope["method"] == "GET" and _path_in_app(scope) == path:
-            accept = dict(scope["headers"]).get(b"accept", b"")
+            accept = b",".join(value for name, value in scope["headers"] if name == b"accept").lower()
             if b"text/event-stream" not in accept:
                 await send({
                     "type": "http.response.start",

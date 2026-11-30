@@ -10,8 +10,8 @@ async def mcp_endpoint(scope, receive, send):
     await send({"type": "http.response.body", "body": b""})
 
 
-def _request(method: str, path: str = PATH, accept: bytes | None = None, root_path: str = "") -> dict:
-    headers = [(b"accept", accept)] if accept is not None else []
+def _request(method: str, path: str = PATH, accept: bytes | tuple[bytes, ...] = (), root_path: str = "") -> dict:
+    headers = [(b"accept", value) for value in ((accept,) if isinstance(accept, bytes) else accept)]
     scope = {"type": "http", "method": method, "path": path, "root_path": root_path, "headers": headers}
     sent = []
 
@@ -49,6 +49,16 @@ def test_the_page_is_not_indexed():
 
 def test_an_mcp_client_get_reaches_the_endpoint():
     r = _request("GET", accept=b"text/event-stream")
+    assert r["headers"][b"x-from"] == b"mcp"
+
+
+def test_an_mcp_client_with_several_accept_headers_reaches_the_endpoint():
+    r = _request("GET", accept=(b"text/event-stream", b"application/json"))
+    assert r["headers"][b"x-from"] == b"mcp"
+
+
+def test_an_mcp_client_with_an_uppercase_accept_reaches_the_endpoint():
+    r = _request("GET", accept=b"Text/Event-Stream")
     assert r["headers"][b"x-from"] == b"mcp"
 
 
