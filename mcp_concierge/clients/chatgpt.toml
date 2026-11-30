@@ -2,14 +2,15 @@ name = "ChatGPT"
 verified = 2026-11-30
 
 steps = [
-  'Open <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener">Plugins in ChatGPT</a>, select <b>+</b>, then <b>Add custom MCP server</b>.',
+  'Open <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener">Plugins in ChatGPT</a>, select <b>Add</b>, then <b>Add custom MCP server</b>.',
   'Name it <b>{name}</b> and, under <b>Connection</b>, paste this address:{copy}',
   '{auth}',
   'Tick <b>I understand and want to continue</b> and select <b>Create as a plugin</b>.',
+  'Select <b>Connect {name}</b>.',
   'In a new chat, type <b>@</b> and pick {name}.',
 ]
 
-note = "Adding your own servers is available on ChatGPT Business, Enterprise and Edu (Pro can only read data), in the browser. If you don't see the option, your plan probably doesn't include it."
+note = "This works on chatgpt.com in a browser, not in the mobile app. On work accounts, an admin may need to allow it."
 
 [auth]
 none = "For authentication, choose <b>No authentication</b>."
