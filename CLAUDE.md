@@ -8,7 +8,7 @@ A small Python library that serves a human-readable setup page when someone open
 
 The reason it exists: a non-technical person given an MCP server URL tends to open it in a browser, see nothing, and give up.
 
-**Status: public repo (`fain182/mcp-concierge`), MIT license, not on PyPI.** The owner wants it solid before putting it on PyPI. Don't publish, change visibility or change the license without being asked.
+**Status: public repo (`fain182/mcp-concierge`), MIT license, published on PyPI as `mcp-concierge` (0.1.0 is tagged `v0.1.0`).** Don't publish a release, change visibility or change the license without being asked.
 
 ## Commands
 
