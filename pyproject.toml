@@ -1,6 +1,6 @@
 [project]
 name = "mcp-concierge"
-version = "0.1.0"
+version = "0.2.0"
 description = "Turns your MCP server URL into a setup page: step-by-step instructions for Claude, ChatGPT and more, kept up to date."
 readme = "README.md"
 license = "MIT"
