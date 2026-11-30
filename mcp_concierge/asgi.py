@@ -19,7 +19,11 @@ def with_setup_page(app, path: str, page: SetupPage):
                 await send({
                     "type": "http.response.start",
                     "status": 200,
-                    "headers": [(b"content-type", b"text/html; charset=utf-8"), (b"x-robots-tag", b"noindex")],
+                    "headers": [
+                        (b"content-type", b"text/html; charset=utf-8"),
+                        (b"x-robots-tag", b"noindex"),
+                        (b"vary", b"accept"),
+                    ],
                 })
                 await send({"type": "http.response.body", "body": body_bytes})
                 return

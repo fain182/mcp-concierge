@@ -47,6 +47,10 @@ def test_the_page_is_not_indexed():
     assert _request("GET", accept=b"text/html")["headers"][b"x-robots-tag"] == b"noindex"
 
 
+def test_the_page_is_not_cached_for_mcp_clients():
+    assert _request("GET", accept=b"text/html")["headers"][b"vary"] == b"accept"
+
+
 def test_an_mcp_client_get_reaches_the_endpoint():
     r = _request("GET", accept=b"text/event-stream")
     assert r["headers"][b"x-from"] == b"mcp"
