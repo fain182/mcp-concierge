@@ -157,7 +157,7 @@ class SetupPage:
         copy = f'<span class="url"><input readonly><button type="button">{_TEXTS["copy"]}</button></span>'
         auth = client["auth"]["oauth" if self._oauth else "none"].format(name=self._name)
         steps = "\n".join(
-            f"      <li>{p.format(name=self._name, install=install, copy=copy, auth=auth, screenshot=client["screenshots"])}</li>" for p in client["steps"]
+            f"      <li>{p.format(name=self._name, install=install, copy=copy, auth=auth, screenshot=client['screenshots'])}</li>" for p in client["steps"]
         )
         note = (
             f'\n    <p class="note">{client["note"]} {_TEXTS["verified"].format(date=client["verified"].isoformat())}</p>'
