@@ -4,7 +4,7 @@ Turns your MCP server URL into a setup page.
 
 You share your MCP server's URL with someone. They open it in a browser, get a page that never finishes loading, and give up. With mcp-concierge they get step-by-step instructions to add the server to their assistant (Claude, ChatGPT, …) instead, and then a few example questions to try it.
 
-<img src="docs/screenshot.png" alt="The setup page for an example server called Weather, with Claude selected and the first steps to add it" width="480">
+<img src="https://raw.githubusercontent.com/fain182/mcp-concierge/main/docs/screenshot.png" alt="The setup page for an example server called Weather, with Claude selected and the first steps to add it" width="480">
 
 ## Why
 
@@ -16,10 +16,8 @@ You share your MCP server's URL with someone. They open it in a browser, get a p
 
 ## Install
 
-Not on PyPI yet:
-
 ```
-pip install git+https://github.com/fain182/mcp-concierge
+pip install mcp-concierge
 ```
 
 ## Usage
