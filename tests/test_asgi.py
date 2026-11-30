@@ -10,9 +10,9 @@ async def mcp_endpoint(scope, receive, send):
     await send({"type": "http.response.body", "body": b""})
 
 
-def _request(method: str, path: str = PATH, accept: bytes | None = None) -> dict:
+def _request(method: str, path: str = PATH, accept: bytes | None = None, root_path: str = "") -> dict:
     headers = [(b"accept", accept)] if accept is not None else []
-    scope = {"type": "http", "method": method, "path": path, "headers": headers}
+    scope = {"type": "http", "method": method, "path": path, "root_path": root_path, "headers": headers}
     sent = []
 
     async def receive():
@@ -36,6 +36,11 @@ def test_a_browser_gets_the_page():
 
 def test_a_request_without_accept_gets_the_page():
     assert _request("GET")["status"] == 200
+
+
+def test_a_browser_gets_the_page_when_the_app_is_mounted_under_a_prefix():
+    r = _request("GET", path="/weather" + PATH, root_path="/weather", accept=b"text/html")
+    assert r["status"] == 200
 
 
 def test_the_page_is_not_indexed():
