@@ -6,7 +6,7 @@ from importlib.resources import files
 from string import Template
 
 _RESOURCES = files("mcp_concierge")
-_TEXTS = tomllib.loads(_RESOURCES.joinpath("texts.toml").read_text())
+_TEXTS = tomllib.loads(_RESOURCES.joinpath("texts.toml").read_text(encoding="utf-8"))
 
 
 class _Screenshots:
@@ -21,10 +21,10 @@ class _Screenshots:
 
 
 def _load_client(toml) -> dict:
-    client = tomllib.loads(toml.read_text())
+    client = tomllib.loads(toml.read_text(encoding="utf-8"))
     stem = toml.name.removesuffix(".toml")
     logo = _RESOURCES.joinpath("clients", stem + ".svg")
-    client["logo"] = logo.read_text().strip() if logo.is_file() else ""
+    client["logo"] = logo.read_text(encoding="utf-8").strip() if logo.is_file() else ""
     client["screenshots"] = _Screenshots(_RESOURCES.joinpath("clients", stem))
     return client
 

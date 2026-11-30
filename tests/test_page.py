@@ -1,5 +1,8 @@
 import datetime
+import os
 import re
+import subprocess
+import sys
 import tomllib
 from html import escape
 from importlib.resources import files
@@ -9,10 +12,15 @@ import pytest
 from mcp_concierge import SetupPage
 
 CLIENTS = [
-    (f.name, tomllib.loads(f.read_text()))
+    (f.name, tomllib.loads(f.read_text(encoding="utf-8")))
     for f in files("mcp_concierge").joinpath("clients").iterdir()
     if f.name.endswith(".toml")
 ]
+
+
+def test_imports_under_a_locale_that_is_not_utf8():
+    env = {**os.environ, "LC_ALL": "C", "PYTHONCOERCECLOCALE": "0", "PYTHONUTF8": "0"}
+    subprocess.run([sys.executable, "-c", "import mcp_concierge"], env=env, check=True)
 
 
 def test_shows_every_client():
