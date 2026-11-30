@@ -1,5 +1,8 @@
 # mcp-concierge
 
+[![PyPI](https://img.shields.io/pypi/v/mcp-concierge)](https://pypi.org/project/mcp-concierge/)
+[![License](https://img.shields.io/github/license/fain182/mcp-concierge)](https://github.com/fain182/mcp-concierge/blob/main/LICENSE)
+
 Turns your MCP server URL into a setup page.
 
 You share your MCP server's URL with someone. They open it in a browser, get a page that never finishes loading, and give up. With mcp-concierge they get step-by-step instructions to add the server to their assistant (Claude, ChatGPT, …) instead, and then a few example questions to try it.
