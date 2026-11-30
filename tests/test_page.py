@@ -104,6 +104,10 @@ def test_is_not_indexed():
     assert '<meta name="robots" content="noindex' in SetupPage("Weather").html().decode()
 
 
+def test_does_not_send_its_address_to_the_sites_it_links():
+    assert '<meta name="referrer" content="no-referrer">' in SetupPage("Weather").html().decode()
+
+
 def test_embeds_screenshots_in_the_page():
     html = SetupPage("Weather").html().decode()
     assert '<img class="screenshot" src="data:image/webp;base64,' in html

@@ -41,6 +41,7 @@ _TEMPLATE = Template("""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <title>$title</title>
 <style>
   :root { --text: #1f2328; --muted: #59636e; --bg-soft: #f6f8fa; --border: #d1d9e0; --accent: #c15f3c; }
