@@ -96,8 +96,9 @@ $try_it
     field.value = url;
     box.querySelector("button").addEventListener("click", async (e) => {
       field.select();
-      try { await navigator.clipboard.writeText(url); } catch { document.execCommand("copy"); }
-      e.target.textContent = "$copied";
+      let copied = true;
+      try { await navigator.clipboard.writeText(url); } catch { copied = document.execCommand("copy"); }
+      if (copied) e.target.textContent = "$copied";
     });
   });
   const name = document.querySelector("main").dataset.name;
