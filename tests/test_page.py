@@ -78,6 +78,11 @@ def test_shows_the_examples_escaped():
     assert "<li>Rain &lt; 5mm?</li>" in html
 
 
+def test_rejects_a_single_string_as_examples():
+    with pytest.raises(TypeError):
+        SetupPage("Weather", examples="Will it rain?")
+
+
 def test_without_examples_suggests_asking_anything():
     html = SetupPage("Weather").html().decode()
     assert 'class="examples"' not in html

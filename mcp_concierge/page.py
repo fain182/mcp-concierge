@@ -129,6 +129,8 @@ class SetupPage:
     """The page a person sees when they open an MCP server's URL in a browser."""
 
     def __init__(self, server_name: str, examples: Sequence[str] = (), *, oauth: bool = False) -> None:
+        if isinstance(examples, str):
+            raise TypeError("examples must be a sequence of strings, not a single string")
         self._name = escape(server_name)
         self._examples = tuple(escape(e) for e in examples)
         self._oauth = oauth
