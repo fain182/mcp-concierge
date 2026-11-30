@@ -4,6 +4,8 @@ Turns your MCP server URL into a setup page.
 
 When someone opens a remote MCP server's URL in a browser, they usually get a blank page that never finishes loading. With mcp-concierge they get step-by-step instructions to add the server to their assistant (Claude, ChatGPT, …), with a button to copy the URL. MCP clients keep reaching the endpoint as before.
 
+<img src="docs/screenshot.png" alt="The setup page for an example server called Weather, with Claude selected and the first steps to add it" width="480">
+
 ```python
 from mcp_concierge import SetupPage, with_setup_page
 
