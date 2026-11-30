@@ -1,3 +1,4 @@
+import base64
 import tomllib
 from collections.abc import Sequence
 from html import escape
@@ -8,10 +9,23 @@ _RESOURCES = files("mcp_concierge")
 _TEXTS = tomllib.loads(_RESOURCES.joinpath("texts.toml").read_text())
 
 
+class _Screenshots:
+    """Turns `{screenshot:file.webp}` in a step into that image from the client's folder, embedded in the page."""
+
+    def __init__(self, folder) -> None:
+        self._folder = folder
+
+    def __format__(self, file: str) -> str:
+        data = base64.b64encode(self._folder.joinpath(file).read_bytes()).decode()
+        return f'<img class="screenshot" src="data:image/webp;base64,{data}" alt="">'
+
+
 def _load_client(toml) -> dict:
     client = tomllib.loads(toml.read_text())
-    logo = _RESOURCES.joinpath("clients", toml.name.removesuffix(".toml") + ".svg")
+    stem = toml.name.removesuffix(".toml")
+    logo = _RESOURCES.joinpath("clients", stem + ".svg")
     client["logo"] = logo.read_text().strip() if logo.is_file() else ""
+    client["screenshots"] = _Screenshots(_RESOURCES.joinpath("clients", stem))
     return client
 
 
@@ -19,7 +33,7 @@ _CLIENTS = tuple(
     _load_client(f)
     for f in sorted(_RESOURCES.joinpath("clients").iterdir(), key=lambda f: f.name)
     if f.name.endswith(".toml")
-) + ({**_TEXTS["other"], "logo": ""},)
+) + ({**_TEXTS["other"], "logo": "", "screenshots": None},)
 
 _TEMPLATE = Template("""<!doctype html>
 <html lang="en">
@@ -49,6 +63,7 @@ _TEMPLATE = Template("""<!doctype html>
   .choice button { display: inline-flex; align-items: center; gap: .45rem; background: var(--bg-soft); color: var(--text); border: 1px solid var(--border); }
   .choice svg { width: 1.1em; height: 1.1em; fill: currentColor; }
   .choice button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .screenshot { display: block; max-width: 100%; height: auto; margin-top: .6rem; border: 1px solid var(--border); border-radius: 8px; }
   .note { color: var(--muted); font-size: .9rem; }
   .examples { padding-left: 1.3rem; margin: 0; }
   .examples li { margin: .4rem 0; }
@@ -142,7 +157,7 @@ class SetupPage:
         copy = f'<span class="url"><input readonly><button type="button">{_TEXTS["copy"]}</button></span>'
         auth = client["auth"]["oauth" if self._oauth else "none"].format(name=self._name)
         steps = "\n".join(
-            f"      <li>{p.format(name=self._name, install=install, copy=copy, auth=auth)}</li>" for p in client["steps"]
+            f"      <li>{p.format(name=self._name, install=install, copy=copy, auth=auth, screenshot=client["screenshots"])}</li>" for p in client["steps"]
         )
         note = (
             f'\n    <p class="note">{client["note"]} {_TEXTS["verified"].format(date=client["verified"].isoformat())}</p>'

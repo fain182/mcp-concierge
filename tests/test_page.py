@@ -1,4 +1,5 @@
 import datetime
+import re
 import tomllib
 from html import escape
 from importlib.resources import files
@@ -90,6 +91,11 @@ def test_is_not_indexed():
     assert '<meta name="robots" content="noindex' in SetupPage("Weather").html().decode()
 
 
+def test_embeds_screenshots_in_the_page():
+    html = SetupPage("Weather").html().decode()
+    assert '<img class="screenshot" src="data:image/webp;base64,' in html
+
+
 @pytest.mark.parametrize(("file", "client"), CLIENTS, ids=[f for f, _ in CLIENTS])
 class TestClientData:
     def test_has_steps_and_a_note(self, file, client):
@@ -104,6 +110,11 @@ class TestClientData:
     def test_says_what_to_do_with_and_without_oauth(self, file, client):
         assert set(client["auth"]) == {"none", "oauth"}, f"{file}: [auth] needs none and oauth"
         assert any("{auth}" in s for s in client["steps"]), f"{file}: no step with {{auth}}"
+
+    def test_every_screenshot_exists(self, file, client):
+        folder = files("mcp_concierge").joinpath("clients", file.removesuffix(".toml"))
+        for name in re.findall(r"\{screenshot:([^}]+)\}", " ".join(client["steps"])):
+            assert folder.joinpath(name).is_file(), f"{file}: missing screenshot {name}"
 
     def test_has_a_verification_date(self, file, client):
         assert isinstance(client["verified"], datetime.date)
