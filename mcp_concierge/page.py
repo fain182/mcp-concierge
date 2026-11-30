@@ -136,7 +136,7 @@ class SetupPage:
         self._examples = tuple(escape(e) for e in examples)
         self._oauth = oauth
 
-    def html(self) -> bytes:
+    def render(self) -> bytes:
         return _TEMPLATE.substitute(
             name=self._name,
             title=_TEXTS["title"].format(name=self._name),
@@ -147,12 +147,12 @@ class SetupPage:
                 f'    <button type="button" data-client="client-{i}" aria-pressed="false">{c["logo"]}{c["name"]}</button>'
                 for i, c in enumerate(_CLIENTS)
             ),
-            sections="\n".join(self._section(i, c) for i, c in enumerate(_CLIENTS)),
+            sections="\n".join(self._render_section(i, c) for i, c in enumerate(_CLIENTS)),
             done=_TEXTS["done"],
-            try_it=self._try_it(),
+            try_it=self._render_try_it(),
         ).encode()
 
-    def _section(self, i: int, client: dict) -> str:
+    def _render_section(self, i: int, client: dict) -> str:
         install = (
             f'<a class="install" data-template="{escape(client["install_url"])}" target="_blank" rel="noopener">{client["install_label"]}</a>'
             if "install_url" in client
@@ -174,7 +174,7 @@ class SetupPage:
     </ol>{note}
   </section>"""
 
-    def _try_it(self) -> str:
+    def _render_try_it(self) -> str:
         if not self._examples:
             return f"    <p class=\"card-title\">{_TEXTS['try_it'].format(name=self._name)}</p>"
         items = "\n".join(f"      <li>{e}</li>" for e in self._examples)

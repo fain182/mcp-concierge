@@ -8,7 +8,7 @@ def _path_in_app(scope) -> str:
 
 def with_setup_page(app, path: str, page: SetupPage):
     """Wraps an ASGI app so that a browser opening `path` gets `page` instead of the MCP endpoint."""
-    body_bytes = page.html()
+    body_bytes = page.render()
 
     async def asgi(scope, receive, send):
         # An MCP client always lists text/event-stream in the Accept of its GETs (Streamable HTTP

@@ -24,57 +24,57 @@ def test_imports_under_a_locale_that_is_not_utf8():
 
 
 def test_shows_every_client():
-    html = SetupPage("Weather").html().decode()
+    html = SetupPage("Weather").render().decode()
     for _, client in CLIENTS:
         assert f">{client['name']}</button>" in html
 
 
 def test_no_client_starts_selected():
-    html = SetupPage("Weather").html().decode()
+    html = SetupPage("Weather").render().decode()
     assert '" aria-pressed="true">' not in html
     for i in range(len(CLIENTS)):
         assert f'<section id="client-{i}" hidden>' in html
 
 
 def test_how_to_try_it_starts_hidden():
-    assert '<div class="card" id="try" hidden>' in SetupPage("Weather").html().decode()
+    assert '<div class="card" id="try" hidden>' in SetupPage("Weather").render().decode()
 
 
 def test_steps_start_hidden():
-    assert '<div class="card" id="steps" hidden>' in SetupPage("Weather").html().decode()
+    assert '<div class="card" id="steps" hidden>' in SetupPage("Weather").render().decode()
 
 
 def test_escapes_the_server_name():
-    html = SetupPage("<script>x</script>").html().decode()
+    html = SetupPage("<script>x</script>").render().decode()
     assert "<script>x</script>" not in html
     assert "&lt;script&gt;x&lt;/script&gt;" in html
 
 
 def test_escapes_the_server_name_for_the_install_link():
-    assert 'data-name="a&quot;b"' in SetupPage('a"b').html().decode()
+    assert 'data-name="a&quot;b"' in SetupPage('a"b').render().decode()
 
 
 def test_clients_with_an_install_url_get_an_install_button():
-    html = SetupPage("Weather").html().decode()
+    html = SetupPage("Weather").render().decode()
     for _, client in CLIENTS:
         if "install_url" in client:
             assert f'class="install" data-template="{escape(client["install_url"])}"' in html
 
 
 def test_without_oauth_says_no_authentication():
-    html = SetupPage("Weather").html().decode()
+    html = SetupPage("Weather").render().decode()
     assert "No authentication" in html
     assert "sign in to <b>Weather</b>" not in html
 
 
 def test_with_oauth_asks_to_sign_in_to_the_server():
-    html = SetupPage("Weather", oauth=True).html().decode()
+    html = SetupPage("Weather", oauth=True).render().decode()
     assert "No authentication" not in html
     assert "sign in to <b>Weather</b>" in html
 
 
 def test_shows_the_examples_escaped():
-    html = SetupPage("Weather", examples=["Rain < 5mm?"]).html().decode()
+    html = SetupPage("Weather", examples=["Rain < 5mm?"]).render().decode()
     assert "<li>Rain &lt; 5mm?</li>" in html
 
 
@@ -84,32 +84,32 @@ def test_rejects_a_single_string_as_examples():
 
 
 def test_without_examples_suggests_asking_anything():
-    html = SetupPage("Weather").html().decode()
+    html = SetupPage("Weather").render().decode()
     assert 'class="examples"' not in html
     assert "ask something Weather can help with" in html
 
 
 def test_clients_that_need_the_address_get_a_copy_box():
-    html = SetupPage("Weather").html().decode()
+    html = SetupPage("Weather").render().decode()
     clients_with_copy = sum(any("{copy}" in s for s in c["steps"]) for _, c in CLIENTS)
     assert html.count('class="url"') == clients_with_copy + 1  # Other
 
 
 def test_other_is_the_last_choice():
-    html = SetupPage("Weather").html().decode()
+    html = SetupPage("Weather").render().decode()
     assert f'data-client="client-{len(CLIENTS)}" aria-pressed="false">Other</button>' in html
 
 
 def test_is_not_indexed():
-    assert '<meta name="robots" content="noindex' in SetupPage("Weather").html().decode()
+    assert '<meta name="robots" content="noindex' in SetupPage("Weather").render().decode()
 
 
 def test_does_not_send_its_address_to_the_sites_it_links():
-    assert '<meta name="referrer" content="no-referrer">' in SetupPage("Weather").html().decode()
+    assert '<meta name="referrer" content="no-referrer">' in SetupPage("Weather").render().decode()
 
 
 def test_embeds_screenshots_in_the_page():
-    html = SetupPage("Weather").html().decode()
+    html = SetupPage("Weather").render().decode()
     assert '<img class="screenshot" src="data:image/webp;base64,' in html
 
 
